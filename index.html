@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>B2 English Proficiency Test</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1a2e;
+    --paper: #f7f4ef;
+    --accent: #c8392b;
+    --gold: #d4a853;
+    --muted: #6b6b7a;
+    --border: #d8d3cc;
+    --success: #2d6a4f;
+    --fail: #c8392b;
+    --card: #ffffff;
+    --shadow: 0 2px 20px rgba(26,26,46,0.08);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  header {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 0;
+    position: relative;
+    overflow: hidden;
+  }
+  .header-inner {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 48px 32px 40px;
+    position: relative;
+    z-index: 1;
+  }
+  .test-badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--gold);
+    border: 1px solid var(--gold);
+    padding: 4px 12px;
+    margin-bottom: 16px;
+  }
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(28px, 5vw, 46px);
+    line-height: 1.15;
+    margin-bottom: 10px;
+  }
+  header p {
+    color: #b0adb8;
+    font-size: 15px;
+    font-weight: 300;
+  }
+  .header-deco {
+    position: absolute;
+    right: -40px; top: -40px;
+    width: 260px; height: 260px;
+    border: 1px solid rgba(212,168,83,0.15);
+    border-radius: 50%;
+  }
+  .header-deco2 {
+    position: absolute;
+    right: 40px; top: 20px;
+    width: 150px; height: 150px;
+    border: 1px solid rgba(212,168,83,0.08);
+    border-radius: 50%;
+  }
+
+  /* PROGRESS BAR */
+  .progress-bar-wrap {
+    background: #2a2a40;
+    height: 4px;
+  }
+  .progress-bar {
+    height: 4px;
+    background: linear-gradient(90deg, var(--gold), var(--accent));
+    transition: width 0.5s ease;
+    width: 0%;
+  }
+
+  /* TIMER */
+  .timer-bar {
+    background: var(--ink);
+    color: var(--paper);
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    padding: 8px 32px;
+    font-size: 13px;
+    gap: 8px;
+    border-bottom: 1px solid #2a2a40;
+  }
+  .timer-val {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    color: var(--gold);
+    min-width: 60px;
+    text-align: right;
+  }
+  .timer-val.urgent { color: var(--accent); animation: pulse 1s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.5} }
+
+  /* MAIN */
+  main {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px 20px 80px;
+  }
+
+  /* SECTION TABS */
+  .section-nav {
+    display: flex;
+    gap: 0;
+    margin-bottom: 32px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+    background: white;
+  }
+  .section-tab {
+    flex: 1;
+    padding: 12px 8px;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    text-align: center;
+    cursor: pointer;
+    color: var(--muted);
+    border: none;
+    background: none;
+    border-right: 1px solid var(--border);
+    transition: all 0.2s;
+  }
+  .section-tab:last-child { border-right: none; }
+  .section-tab.active { background: var(--ink); color: var(--gold); }
+  .section-tab.done { background: #f0f7f4; color: var(--success); }
+  .section-tab.locked { opacity: 0.4; cursor: not-allowed; }
+
+  /* SECTION */
+  .section { display: none; }
+  .section.visible { display: block; animation: fadeIn 0.4s ease; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:none} }
+
+  .section-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .section-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 48px;
+    color: var(--border);
+    line-height: 1;
+    flex-shrink: 0;
+  }
+  .section-title h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    margin-bottom: 4px;
+  }
+  .section-title p { font-size: 14px; color: var(--muted); }
+
+  /* READING PASSAGE */
+  .passage {
+    background: white;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--gold);
+    padding: 24px 28px;
+    margin-bottom: 24px;
+    font-size: 15px;
+    line-height: 1.8;
+    color: #333;
+    border-radius: 0 4px 4px 0;
+  }
+  .passage p { margin-bottom: 12px; }
+  .passage p:last-child { margin-bottom: 0; }
+  .passage-label {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-weight: 600;
+    margin-bottom: 10px;
+    display: block;
+  }
+
+  /* QUESTION CARD */
+  .question-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 22px 24px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow);
+    transition: border-color 0.2s;
+  }
+  .question-card.answered { border-color: #b0d4c8; }
+  .question-card.correct { border-color: var(--success); background: #f0f7f4; }
+  .question-card.incorrect { border-color: var(--fail); background: #fdf3f2; }
+
+  .q-label {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .q-text {
+    font-size: 16px;
+    line-height: 1.5;
+    margin-bottom: 16px;
+    font-weight: 400;
+  }
+  .q-text strong { font-weight: 600; }
+  .q-text em { font-style: italic; }
+  .blank-input {
+    border: none;
+    border-bottom: 2px solid var(--ink);
+    background: transparent;
+    padding: 2px 8px;
+    font-size: 16px;
+    font-family: 'DM Sans', sans-serif;
+    width: 140px;
+    outline: none;
+    color: var(--accent);
+    font-weight: 500;
+  }
+  .blank-input:focus { border-bottom-color: var(--accent); }
+
+  /* OPTIONS */
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .option {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 16px;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    cursor: pointer;
+    transition: all 0.15s;
+    background: white;
+  }
+  .option:hover { border-color: var(--ink); }
+  .option.selected { border-color: var(--ink); background: #f0eee8; }
+  .option.correct-ans { border-color: var(--success) !important; background: #f0f7f4 !important; }
+  .option.wrong-ans { border-color: var(--fail) !important; background: #fdf3f2 !important; }
+  .opt-letter {
+    width: 24px; height: 24px;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px;
+    font-weight: 600;
+    flex-shrink: 0;
+    color: var(--muted);
+  }
+  .option.selected .opt-letter { color: var(--ink); background: var(--ink); color: white; }
+  .option.correct-ans .opt-letter { background: var(--success); border-color: var(--success); color: white; }
+  .option.wrong-ans .opt-letter { background: var(--fail); border-color: var(--fail); color: white; }
+  .opt-text { font-size: 15px; line-height: 1.4; padding-top: 2px; }
+
+  /* FEEDBACK */
+  .q-feedback {
+    margin-top: 12px;
+    font-size: 13px;
+    padding: 10px 14px;
+    border-radius: 3px;
+    display: none;
+  }
+  .q-feedback.show { display: block; }
+  .q-feedback.good { background: #e8f5ef; color: var(--success); }
+  .q-feedback.bad { background: #fde8e6; color: var(--fail); }
+
+  /* WRITING */
+  .writing-prompt {
+    background: white;
+    border: 1px solid var(--border);
+    padding: 20px 24px;
+    border-radius: 4px;
+    margin-bottom: 16px;
+    font-size: 15px;
+    line-height: 1.7;
+    color: #333;
+  }
+  .writing-tips {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .tip-chip {
+    background: var(--paper);
+    border: 1px solid var(--border);
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+  }
+  textarea {
+    width: 100%;
+    min-height: 180px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 16px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    line-height: 1.7;
+    resize: vertical;
+    outline: none;
+    transition: border-color 0.2s;
+    color: var(--ink);
+    background: white;
+  }
+  textarea:focus { border-color: var(--ink); }
+  .word-count {
+    font-size: 12px;
+    color: var(--muted);
+    text-align: right;
+    margin-top: 6px;
+  }
+  .word-count.ok { color: var(--success); }
+  .word-count.low { color: var(--accent); }
+
+  /* LISTENING */
+  .audio-player {
+    background: var(--ink);
+    color: white;
+    border-radius: 4px;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 20px;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+  .audio-player:hover { opacity: 0.9; }
+  .play-btn {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    border: 2px solid var(--gold);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    color: var(--gold);
+    font-size: 14px;
+  }
+  .audio-info { flex: 1; }
+  .audio-title { font-size: 14px; font-weight: 500; }
+  .audio-note { font-size: 12px; color: #a0a0b8; margin-top: 2px; }
+  .audio-transcript {
+    background: #f0eee8;
+    border: 1px dashed var(--border);
+    border-radius: 4px;
+    padding: 16px;
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--muted);
+    margin-bottom: 20px;
+    font-style: italic;
+  }
+  .audio-transcript strong { color: var(--ink); font-style: normal; }
+
+  /* NAV BUTTONS */
+  .btn-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 32px;
+    gap: 16px;
+  }
+  .btn {
+    padding: 12px 28px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    border: 2px solid var(--ink);
+    background: none;
+    cursor: pointer;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    transition: all 0.2s;
+    border-radius: 3px;
+  }
+  .btn:hover { background: var(--ink); color: white; }
+  .btn-primary { background: var(--ink); color: white; }
+  .btn-primary:hover { background: #2d2d4a; }
+  .btn-check {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: white;
+  }
+  .btn-check:hover { background: #a82e22; border-color: #a82e22; }
+
+  .section-score {
+    font-size: 13px;
+    color: var(--muted);
+    background: white;
+    border: 1px solid var(--border);
+    padding: 6px 16px;
+    border-radius: 20px;
+  }
+
+  /* RESULTS */
+  #results { display: none; }
+  #results.visible { display: block; animation: fadeIn 0.6s ease; }
+  .results-hero {
+    background: var(--ink);
+    color: white;
+    padding: 48px 40px;
+    border-radius: 6px;
+    text-align: center;
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+  .results-hero::before {
+    content: '';
+    position: absolute;
+    width: 300px; height: 300px;
+    border: 1px solid rgba(212,168,83,0.1);
+    border-radius: 50%;
+    top: -100px; right: -80px;
+  }
+  .score-ring {
+    width: 120px; height: 120px;
+    border-radius: 50%;
+    border: 4px solid var(--gold);
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column;
+    margin: 0 auto 20px;
+    position: relative;
+  }
+  .score-pct {
+    font-family: 'Playfair Display', serif;
+    font-size: 36px;
+    color: var(--gold);
+    line-height: 1;
+  }
+  .score-lbl { font-size: 11px; color: #a0a0b8; letter-spacing: 1px; }
+  .results-hero h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    margin-bottom: 6px;
+  }
+  .results-hero p { color: #b0adb8; font-size: 15px; }
+
+  .results-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .result-card {
+    background: white;
+    border: 1px solid var(--border);
+    padding: 20px;
+    border-radius: 4px;
+    text-align: center;
+  }
+  .result-card .rc-label { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+  .result-card .rc-score { font-family: 'Playfair Display', serif; font-size: 28px; color: var(--ink); }
+  .result-card .rc-max { font-size: 12px; color: var(--muted); }
+
+  .level-badge {
+    display: inline-block;
+    background: var(--gold);
+    color: var(--ink);
+    font-weight: 700;
+    font-size: 18px;
+    padding: 6px 20px;
+    border-radius: 3px;
+    margin-top: 8px;
+    font-family: 'Playfair Display', serif;
+  }
+
+  .retake-btn {
+    width: 100%;
+    padding: 14px;
+    font-size: 14px;
+    margin-top: 8px;
+  }
+
+  /* RESPONSIVE */
+  @media(max-width:600px){
+    .header-inner { padding: 32px 20px 28px; }
+    .section-tab { font-size: 10px; padding: 10px 4px; letter-spacing: 0; }
+    .passage { padding: 16px; }
+    .question-card { padding: 16px; }
+    .btn-row { flex-wrap: wrap; }
+    .btn { padding: 10px 18px; font-size: 13px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-deco"></div>
+  <div class="header-deco2"></div>
+  <div class="header-inner">
+    <div class="test-badge">Cambridge B2 Level</div>
+    <h1>English Proficiency Test</h1>
+    <p>Upper-Intermediate · 5 Sections · 45 Questions · 60 minutes</p>
+  </div>
+  <div class="progress-bar-wrap"><div class="progress-bar" id="progressBar"></div></div>
+</header>
+
+<div class="timer-bar">
+  <span style="color:#a0a0b8">Time Remaining</span>
+  <span class="timer-val" id="timerDisplay">60:00</span>
+</div>
+
+<main>
+
+  <!-- SECTION TABS -->
+  <div class="section-nav">
+    <button class="section-tab active" data-sec="0" onclick="switchSection(0)">Reading</button>
+    <button class="section-tab locked" data-sec="1" onclick="switchSection(1)">Use of English</button>
+    <button class="section-tab locked" data-sec="2" onclick="switchSection(2)">Listening</button>
+    <button class="section-tab locked" data-sec="3" onclick="switchSection(3)">Writing</button>
+    <button class="section-tab locked" data-sec="4" onclick="switchSection(4)">Vocabulary</button>
+  </div>
+
+  <!-- ===================== SECTION 1: READING ===================== -->
+  <div class="section visible" id="sec-0">
+    <div class="section-header">
+      <div class="section-num">01</div>
+      <div class="section-title">
+        <h2>Reading Comprehension</h2>
+        <p>Read the passage carefully, then answer the questions. Choose the best answer.</p>
+      </div>
+    </div>
+
+    <div class="passage">
+      <span class="passage-label">Text — Rewilding Britain</span>
+      <p>Rewilding is an approach to conservation that aims to restore and protect natural processes and wilderness areas. Unlike traditional conservation methods, which often focus on maintaining specific species or habitats in a controlled state, rewilding takes a hands-off approach, allowing nature to find its own way. The movement gained considerable momentum in Europe during the early 21st century, with projects in Scotland, Scandinavia, and the Iberian Peninsula attracting international attention.</p>
+      <p>Proponents argue that rewilding can address biodiversity loss more effectively than conventional conservation. By reintroducing apex predators such as wolves and lynx, they contend, entire ecosystems can be revitalised through a process known as a "trophic cascade." When wolves were reintroduced to Yellowstone National Park in 1995, for instance, deer and elk began avoiding certain areas, which allowed riverside vegetation to recover, stabilising riverbanks and even changing the course of rivers — a phenomenon scientists call a "geomorphic effect."</p>
+      <p>Critics, however, raise legitimate concerns. Farmers worry about livestock predation, while some conservationists argue that rewilding ignores the needs of local communities and overlooks cultural landscapes shaped by centuries of human activity. There is also debate over what baseline state an ecosystem should be "rewilded" to — a question that is far less straightforward than it might appear. The landscape of Britain today, for example, bears little resemblance to its appearance five thousand years ago, and it is unclear whether recovering that ancient state is even desirable.</p>
+      <p>Despite these challenges, momentum continues to build. Several ambitious rewilding projects are currently underway in the Scottish Highlands, and public support for the concept appears to be growing. Whether rewilding becomes a mainstream conservation strategy or remains a bold but niche experiment will depend on how effectively its advocates can navigate the complex social, economic, and ecological questions it raises.</p>
+    </div>
+
+    <div id="reading-questions"></div>
+
+    <div class="btn-row">
+      <span class="section-score" id="score-0"></span>
+      <div style="display:flex;gap:12px">
+        <button class="btn btn-check" onclick="checkSection(0)">Check Answers</button>
+        <button class="btn btn-primary" onclick="nextSection(0)">Next Section →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== SECTION 2: USE OF ENGLISH ===================== -->
+  <div class="section" id="sec-1">
+    <div class="section-header">
+      <div class="section-num">02</div>
+      <div class="section-title">
+        <h2>Use of English</h2>
+        <p>Complete each sentence by choosing the correct word or phrase, or filling in the blank.</p>
+      </div>
+    </div>
+    <div id="english-questions"></div>
+    <div class="btn-row">
+      <span class="section-score" id="score-1"></span>
+      <div style="display:flex;gap:12px">
+        <button class="btn" onclick="prevSection(1)">← Back</button>
+        <button class="btn btn-check" onclick="checkSection(1)">Check Answers</button>
+        <button class="btn btn-primary" onclick="nextSection(1)">Next Section →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== SECTION 3: LISTENING ===================== -->
+  <div class="section" id="sec-2">
+    <div class="section-header">
+      <div class="section-num">03</div>
+      <div class="section-title">
+        <h2>Listening Comprehension</h2>
+        <p>Read the transcript of a spoken passage, then answer the comprehension questions.</p>
+      </div>
+    </div>
+
+    <div class="audio-player" onclick="toggleTranscript()">
+      <div class="play-btn">▶</div>
+      <div class="audio-info">
+        <div class="audio-title">Interview: The Future of Remote Work</div>
+        <div class="audio-note">Click to reveal transcript · Simulated listening task</div>
+      </div>
+      <span style="color:var(--gold);font-size:13px" id="transcriptToggle">Show transcript ▼</span>
+    </div>
+
+    <div class="audio-transcript" id="transcriptBox" style="display:none">
+      <strong>Interviewer:</strong> So, Sarah, you've been studying remote work trends for the past five years. What's the most significant shift you've observed?<br><br>
+      <strong>Sarah:</strong> Well, I think the most striking change isn't actually about where people work — it's about expectations. Before 2020, flexibility was seen as a perk, something employers offered to retain talent. Now, employees increasingly view it as a fundamental right, and companies that ignore this are struggling to recruit skilled workers.<br><br>
+      <strong>Interviewer:</strong> And do you think this shift is permanent?<br><br>
+      <strong>Sarah:</strong> Largely, yes. But it's more nuanced than the headlines suggest. Fully remote work suits some roles and personalities extremely well, but others genuinely suffer from the isolation. What we're moving towards — I think — is a genuinely hybrid model, though "hybrid" means very different things to different organisations. Some offer complete autonomy, while others mandate two days in the office. The tension between managerial control and employee autonomy is still very much unresolved.<br><br>
+      <strong>Interviewer:</strong> What about productivity? There's been a lot of conflicting data.<br><br>
+      <strong>Sarah:</strong> Precisely. And I'd argue the conflicting data reflects the complexity of the issue. Output-based tasks — coding, writing, research — often see productivity gains when people work remotely. But collaborative innovation, mentoring, and spontaneous problem-solving are harder to replicate digitally. The companies thriving right now are those that have been intentional about which activities happen in person and which don't.
+    </div>
+
+    <div id="listening-questions"></div>
+
+    <div class="btn-row">
+      <span class="section-score" id="score-2"></span>
+      <div style="display:flex;gap:12px">
+        <button class="btn" onclick="prevSection(2)">← Back</button>
+        <button class="btn btn-check" onclick="checkSection(2)">Check Answers</button>
+        <button class="btn btn-primary" onclick="nextSection(2)">Next Section →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== SECTION 4: WRITING ===================== -->
+  <div class="section" id="sec-3">
+    <div class="section-header">
+      <div class="section-num">04</div>
+      <div class="section-title">
+        <h2>Writing Task</h2>
+        <p>Write a well-structured response to the prompt. Aim for 150–200 words.</p>
+      </div>
+    </div>
+
+    <div class="writing-prompt">
+      <strong>Task:</strong> A local newspaper has asked readers to submit short opinion pieces on the following topic:<br><br>
+      <em>"Social media has done more harm than good to modern communication."</em><br><br>
+      Write your opinion piece, giving your view and supporting it with relevant reasons and examples. You should write for a general adult readership.
+      <div class="writing-tips">
+        <span class="tip-chip">State your position clearly</span>
+        <span class="tip-chip">Give 2–3 supporting points</span>
+        <span class="tip-chip">Use linking words</span>
+        <span class="tip-chip">Formal/semi-formal register</span>
+        <span class="tip-chip">150–200 words</span>
+      </div>
+    </div>
+
+    <textarea id="writingAnswer" placeholder="Write your opinion piece here…" oninput="updateWordCount()"></textarea>
+    <div class="word-count low" id="wordCount">0 / 150–200 words</div>
+
+    <div class="question-card" style="margin-top:20px;background:#f7f4ef;">
+      <div class="q-label">Self-Assessment Checklist</div>
+      <div style="display:flex;flex-direction:column;gap:10px;margin-top:4px" id="writingChecklist">
+        <label style="display:flex;align-items:center;gap:10px;font-size:14px;cursor:pointer"><input type="checkbox" id="chk1"> I clearly stated my opinion in the opening.</label>
+        <label style="display:flex;align-items:center;gap:10px;font-size:14px;cursor:pointer"><input type="checkbox" id="chk2"> I gave at least two supporting arguments with examples.</label>
+        <label style="display:flex;align-items:center;gap:10px;font-size:14px;cursor:pointer"><input type="checkbox" id="chk3"> I used a variety of linking words (however, furthermore, although…).</label>
+        <label style="display:flex;align-items:center;gap:10px;font-size:14px;cursor:pointer"><input type="checkbox" id="chk4"> I used appropriate formal/semi-formal language.</label>
+        <label style="display:flex;align-items:center;gap:10px;font-size:14px;cursor:pointer"><input type="checkbox" id="chk5"> I wrote a concluding sentence that summarises my view.</label>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <span class="section-score" id="score-3"></span>
+      <div style="display:flex;gap:12px">
+        <button class="btn" onclick="prevSection(3)">← Back</button>
+        <button class="btn btn-primary" onclick="scoreWritingAndNext()">Next Section →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== SECTION 5: VOCABULARY ===================== -->
+  <div class="section" id="sec-4">
+    <div class="section-header">
+      <div class="section-num">05</div>
+      <div class="section-title">
+        <h2>Vocabulary & Word Formation</h2>
+        <p>Choose the correct word to complete each sentence, or select the right meaning.</p>
+      </div>
+    </div>
+    <div id="vocab-questions"></div>
+    <div class="btn-row">
+      <span class="section-score" id="score-4"></span>
+      <div style="display:flex;gap:12px">
+        <button class="btn" onclick="prevSection(4)">← Back</button>
+        <button class="btn btn-check" onclick="checkSection(4)">Check Answers</button>
+        <button class="btn btn-primary" onclick="showResults()">View Results →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== RESULTS ===================== -->
+  <div id="results">
+    <div class="results-hero">
+      <div class="score-ring">
+        <span class="score-pct" id="finalPct">—</span>
+        <span class="score-lbl">Score</span>
+      </div>
+      <h2 id="finalLevel">—</h2>
+      <p id="finalMsg">—</p>
+      <div class="level-badge" id="finalBadge">—</div>
+    </div>
+
+    <div class="results-grid" id="resultsGrid"></div>
+
+    <div class="question-card" id="feedbackMsg" style="background:#f7f4ef">
+      <div class="q-label">Feedback & Recommendations</div>
+      <div id="feedbackText" style="font-size:14px;line-height:1.7;margin-top:8px;color:#444"></div>
+    </div>
+
+    <button class="btn btn-primary retake-btn" onclick="retakeTest()">Retake Test ↺</button>
+  </div>
+
+</main>
+
+<script>
+// ===================== DATA =====================
+const questions = {
+  reading: [
+    {
+      id: 'r1', text: 'According to the passage, what distinguishes rewilding from traditional conservation?',
+      options: ['It focuses exclusively on large predators', 'It allows natural processes to operate without constant management', 'It tries to recreate landscapes from five thousand years ago', 'It is only practised in Scotland and Scandinavia'],
+      answer: 1, explanation: 'The text states rewilding takes a "hands-off approach, allowing nature to find its own way," unlike conventional conservation.'
+    },
+    {
+      id: 'r2', text: 'What does the word "revitalised" (paragraph 2) most closely mean?',
+      options: ['Reduced in size', 'Brought back to life and vigour', 'Made more dangerous', 'Scientifically studied'],
+      answer: 1, explanation: '"Revitalised" means to give new life or energy to something.'
+    },
+    {
+      id: 'r3', text: 'The Yellowstone wolf reintroduction is mentioned as an example of:',
+      options: ['Failed conservation policy', 'How apex predators can trigger wider ecosystem changes', 'The danger of introducing non-native species', 'Government interference in natural habitats'],
+      answer: 1, explanation: 'The passage uses it to illustrate a "trophic cascade" — changes flowing through the food chain to affect even rivers.'
+    },
+    {
+      id: 'r4', text: 'Which concern do critics NOT raise about rewilding, according to the text?',
+      options: ['Danger to livestock', 'Harm to local communities', 'Lack of scientific evidence for its effectiveness', 'Uncertainty about which historic state to restore'],
+      answer: 2, explanation: 'The text does not mention lack of scientific evidence as a criticism — the other three are explicitly stated.'
+    },
+    {
+      id: 'r5', text: 'What can be inferred about the author\'s attitude towards rewilding?',
+      options: ['Enthusiastically in favour', 'Strongly opposed', 'Balanced, presenting both arguments fairly', 'Indifferent and uninformed'],
+      answer: 2, explanation: 'The passage presents both supporters\' and critics\' views without taking a side, suggesting a balanced perspective.'
+    },
+    {
+      id: 'r6', text: 'The phrase "trophic cascade" refers to:',
+      options: ['A type of waterfall in rewilded areas', 'Chain reactions through the food web triggered by key species', 'The flow of funding through conservation organisations', 'A scientific debate about predator behaviour'],
+      answer: 1, explanation: 'A trophic cascade describes how reintroducing a top predator can trigger changes throughout the ecosystem.'
+    },
+    {
+      id: 'r7', text: 'Why does the author mention Britain\'s landscape from five thousand years ago?',
+      options: ['To suggest rewilding is impossible', 'To illustrate the complexity of choosing a baseline for restoration', 'To argue that ancient ecosystems were superior', 'To criticise the Scottish Highlands projects'],
+      answer: 1, explanation: 'The example shows that determining what to "rewild to" is not straightforward, since landscapes have changed enormously.'
+    },
+    {
+      id: 'r8', text: 'The overall tone of the passage is best described as:',
+      options: ['Polemical and urgent', 'Objective and analytical', 'Pessimistic and dismissive', 'Enthusiastic and promotional'],
+      answer: 1, explanation: 'The passage weighs evidence and perspectives in an analytical, measured way without strong emotional language.'
+    }
+  ],
+
+  english: [
+    {
+      id: 'e1', text: 'She was exhausted after the long journey, _______ she managed to attend the meeting.',
+      options: ['although', 'despite', 'because', 'so that'], answer: 0,
+      explanation: '"Although" correctly introduces a contrast clause with a subject and verb.'
+    },
+    {
+      id: 'e2', text: 'The report must _______ by the end of the week or we will miss the deadline.',
+      options: ['be submitted', 'submit', 'have submitted', 'submitting'], answer: 0,
+      explanation: 'A passive construction with "must" requires "must + be + past participle".'
+    },
+    {
+      id: 'e3', text: 'If I _______ harder at school, I might have got into a better university.',
+      options: ['would study', 'studied', 'had studied', 'have studied'], answer: 2,
+      explanation: 'Third conditional (past unreal) requires "had + past participle" in the if-clause.'
+    },
+    {
+      id: 'e4', text: 'It\'s high time the government _______ action on climate change.',
+      options: ['takes', 'has taken', 'took', 'will take'], answer: 2,
+      explanation: '"It\'s high time + subject + past simple" is the correct structure.'
+    },
+    {
+      id: 'e5', text: 'He denied _______ the confidential documents.',
+      options: ['to take', 'taking', 'that he takes', 'take'], answer: 1,
+      explanation: '"Deny" is followed by a gerund (-ing form), not an infinitive.'
+    },
+    {
+      id: 'e6', text: 'The new policy has had a significant _______ on employee morale.',
+      options: ['affect', 'effect', 'affection', 'effective'], answer: 1,
+      explanation: '"Effect" is the noun; "affect" is the verb. Here we need the noun after "a significant."'
+    },
+    {
+      id: 'e7', text: 'Not only _______ late, but she also forgot the presentation materials.',
+      options: ['she arrived', 'did she arrive', 'she did arrive', 'has she arrived'], answer: 1,
+      explanation: '"Not only" at the start of a clause requires subject-auxiliary inversion.'
+    },
+    {
+      id: 'e8', text: 'Despite _______ all night, he felt surprisingly alert the next morning.',
+      options: ['not sleeping', 'he didn\'t sleep', 'not to sleep', 'having not sleep'], answer: 0,
+      explanation: '"Despite" requires a gerund or noun phrase. "Not sleeping" is the correct gerund.'
+    },
+    {
+      id: 'e9', text: 'The scientists are said _______ a major breakthrough in cancer research.',
+      options: ['to make', 'making', 'to have made', 'that they made'], answer: 2,
+      explanation: '"Be said to have + past participle" describes a completed action reported by others.'
+    }
+  ],
+
+  listening: [
+    {
+      id: 'l1', text: 'According to Sarah, what is the most significant shift in remote work culture?',
+      options: ['People now work from different countries', 'Employees see flexibility as a right, not a perk', 'Remote tools have dramatically improved', 'Managers have become more trusting'], answer: 1,
+      explanation: 'Sarah says the shift is in expectations — flexibility is now "a fundamental right."'
+    },
+    {
+      id: 'l2', text: 'Sarah suggests that fully remote work:',
+      options: ['Is ideal for all employees', 'Works well for some but causes isolation for others', 'Will soon be replaced by office work', 'Is only suitable for technology companies'], answer: 1,
+      explanation: 'She says it "suits some roles and personalities extremely well, but others genuinely suffer from the isolation."'
+    },
+    {
+      id: 'l3', text: 'Why does Sarah say the productivity data is "conflicting"?',
+      options: ['Because companies lie in their reports', 'Because some tasks benefit from remote work while others don\'t', 'Because the data was collected over too short a period', 'Because different countries define productivity differently'], answer: 1,
+      explanation: 'She says output tasks gain from remote work while collaboration and mentoring are harder digitally.'
+    },
+    {
+      id: 'l4', text: 'What does Sarah say about the term "hybrid"?',
+      options: ['It has a clear, standardised definition', 'It means different things to different organisations', 'It is only used in large corporations', 'It refers specifically to two days in the office'], answer: 1,
+      explanation: 'Sarah explicitly states that "\'hybrid\' means very different things to different organisations."'
+    },
+    {
+      id: 'l5', text: 'According to Sarah, what distinguishes companies that are thriving?',
+      options: ['They use the most advanced technology', 'They have entirely abandoned offices', 'They are intentional about which activities happen in person', 'They offer higher salaries than competitors'], answer: 2,
+      explanation: 'Sarah says thriving companies "have been intentional about which activities happen in person and which don\'t."'
+    },
+    {
+      id: 'l6', text: 'The phrase "managerial control and employee autonomy" (in the transcript) suggests:',
+      options: ['These two values are perfectly balanced in most companies', 'There is an ongoing tension between company oversight and worker freedom', 'Managers have given up most of their authority', 'Employees no longer value autonomy'], answer: 1,
+      explanation: 'Sarah says this tension is "still very much unresolved," indicating ongoing conflict.'
+    }
+  ],
+
+  vocab: [
+    {
+      id: 'v1', text: 'The politician\'s speech was _______ — it seemed designed to mislead without technically lying.',
+      options: ['ambiguous', 'evasive', 'ambivalent', 'obscure'], answer: 1,
+      explanation: '"Evasive" describes deliberately avoiding giving direct, clear answers. "Ambiguous" means unclear, "ambivalent" means having mixed feelings.'
+    },
+    {
+      id: 'v2', text: 'After years of _______ work, the team finally published their findings.',
+      options: ['meticulous', 'prudent', 'prolific', 'vigorous'], answer: 0,
+      explanation: '"Meticulous" means showing great attention to detail and care — fitting for research work.'
+    },
+    {
+      id: 'v3', text: 'The new housing development was criticised for being _______ with the character of the historic neighbourhood.',
+      options: ['incompatible', 'inconsiderate', 'disproportionate', 'irrelevant'], answer: 0,
+      explanation: '"Incompatible" means unable to exist together harmoniously.'
+    },
+    {
+      id: 'v4', text: 'Her tone was _______, suggesting she found the question too obvious to deserve a serious answer.',
+      options: ['condescending', 'indifferent', 'apprehensive', 'earnest'], answer: 0,
+      explanation: '"Condescending" means showing a sense of superiority; talking down to others.'
+    },
+    {
+      id: 'v5', text: 'The government\'s _______ response to the crisis drew widespread criticism.',
+      options: ['tardy', 'sluggish', 'lethargic', 'belated'], answer: 3,
+      explanation: '"Belated" specifically means coming later than expected — most natural in formal contexts about an official response.'
+    },
+    {
+      id: 'v6', text: 'Choose the sentence in which "draw" is used correctly in a formal context:',
+      options: [
+        'The conference drew participants from over 40 countries.',
+        'She drew the conclusion that the report was draw.',
+        'The team drew to attract more sponsors.',
+        'We need to draw the problem before it escalates.'
+      ], answer: 0,
+      explanation: '"Draw participants" means to attract or bring together — correct formal usage.'
+    },
+    {
+      id: 'v7', text: 'The merger was _______ by regulators after concerns were raised about monopolistic practices.',
+      options: ['ceased', 'blocked', 'revoked', 'discharged'], answer: 1,
+      explanation: '"Blocked" is the standard collocation for regulators preventing a merger.'
+    },
+    {
+      id: 'v8', text: 'She made a _______ effort to remain calm during the confrontation, though her hands were shaking.',
+      options: ['deliberate', 'considerable', 'conscious', 'decisive'], answer: 2,
+      explanation: '"Conscious effort" means a deliberate, aware attempt — a common collocation at B2+ level.'
+    }
+  ]
+};
+
+// ===================== STATE =====================
+let currentSection = 0;
+let sectionScores = { reading: null, english: null, listening: null, writing: 0, vocab: null };
+let answered = {};
+let timerInterval;
+let totalSeconds = 60 * 60;
+let checked = {};
+
+// ===================== RENDER =====================
+function renderMCQ(qList, containerId) {
+  const container = document.getElementById(containerId);
+  container.innerHTML = '';
+  qList.forEach((q, i) => {
+    const card = document.createElement('div');
+    card.className = 'question-card';
+    card.id = 'card-' + q.id;
+    card.innerHTML = `
+      <div class="q-label">Question ${i + 1} of ${qList.length}</div>
+      <div class="q-text">${q.text}</div>
+      <div class="options">
+        ${q.options.map((opt, oi) => `
+          <div class="option" id="opt-${q.id}-${oi}" onclick="selectOption('${q.id}', ${oi}, this)">
+            <div class="opt-letter">${['A','B','C','D'][oi]}</div>
+            <div class="opt-text">${opt}</div>
+          </div>
+        `).join('')}
+      </div>
+      <div class="q-feedback" id="fb-${q.id}"></div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+renderMCQ(questions.reading, 'reading-questions');
+renderMCQ(questions.english, 'english-questions');
+renderMCQ(questions.listening, 'listening-questions');
+renderMCQ(questions.vocab, 'vocab-questions');
+
+// ===================== INTERACTION =====================
+function selectOption(qid, oi, el) {
+  if (checked[qid]) return;
+  const opts = el.parentElement.querySelectorAll('.option');
+  opts.forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  answered[qid] = oi;
+  document.getElementById('card-' + qid).classList.add('answered');
+  updateProgress();
+}
+
+function toggleTranscript() {
+  const box = document.getElementById('transcriptBox');
+  const toggle = document.getElementById('transcriptToggle');
+  if (box.style.display === 'none') {
+    box.style.display = 'block'; toggle.textContent = 'Hide transcript ▲';
+  } else {
+    box.style.display = 'none'; toggle.textContent = 'Show transcript ▼';
+  }
+}
+
+function updateWordCount() {
+  const text = document.getElementById('writingAnswer').value.trim();
+  const words = text === '' ? 0 : text.split(/\s+/).length;
+  const el = document.getElementById('wordCount');
+  el.textContent = `${words} / 150–200 words`;
+  el.className = 'word-count ' + (words >= 150 && words <= 220 ? 'ok' : 'low');
+}
+
+// ===================== CHECK SECTION =====================
+function checkSection(secIdx) {
+  const sectionMap = ['reading', 'english', 'listening', 'vocab'];
+  const key = sectionMap[secIdx === 4 ? 3 : secIdx];
+  let qList;
+  if (secIdx === 0) qList = questions.reading;
+  else if (secIdx === 1) qList = questions.english;
+  else if (secIdx === 2) qList = questions.listening;
+  else if (secIdx === 4) qList = questions.vocab;
+
+  let correct = 0;
+  qList.forEach(q => {
+    checked[q.id] = true;
+    const card = document.getElementById('card-' + q.id);
+    const fb = document.getElementById('fb-' + q.id);
+    const userAns = answered[q.id];
+    const allOpts = card.querySelectorAll('.option');
+
+    allOpts.forEach((opt, i) => {
+      opt.onclick = null;
+      if (i === q.answer) opt.classList.add('correct-ans');
+    });
+
+    if (userAns !== undefined) {
+      if (userAns === q.answer) {
+        correct++;
+        card.classList.remove('answered'); card.classList.add('correct');
+        fb.innerHTML = '✓ Correct!'; fb.className = 'q-feedback show good';
+      } else {
+        allOpts[userAns].classList.add('wrong-ans');
+        card.classList.remove('answered'); card.classList.add('incorrect');
+        fb.innerHTML = `✗ Incorrect. ${q.explanation}`; fb.className = 'q-feedback show bad';
+      }
+    } else {
+      fb.innerHTML = `Not answered. Correct answer: ${['A','B','C','D'][q.answer]}. ${q.explanation}`;
+      fb.className = 'q-feedback show bad';
+      card.classList.add('incorrect');
+    }
+  });
+
+  const scoreKey = 'score-' + secIdx;
+  const scoreSpan = document.getElementById(scoreKey);
+  scoreSpan.textContent = `Score: ${correct} / ${qList.length}`;
+  const mapKey = secIdx === 4 ? 'vocab' : ['reading','english','listening'][secIdx];
+  sectionScores[mapKey] = correct;
+}
+
+// ===================== WRITING =====================
+function scoreWritingAndNext() {
+  const text = document.getElementById('writingAnswer').value.trim();
+  const words = text === '' ? 0 : text.split(/\s+/).length;
+  const checks = ['chk1','chk2','chk3','chk4','chk5'].filter(id => document.getElementById(id).checked).length;
+  let score = 0;
+  if (words >= 150) score += 3;
+  else if (words >= 100) score += 2;
+  else if (words >= 50) score += 1;
+  score += checks; // max 5
+  score = Math.min(score, 8);
+  sectionScores.writing = score;
+  document.getElementById('score-3').textContent = `Writing score: ${score} / 8`;
+  nextSection(3);
+}
+
+// ===================== NAVIGATION =====================
+function switchSection(idx) {
+  const tabs = document.querySelectorAll('.section-tab');
+  if (tabs[idx].classList.contains('locked')) return;
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('visible'));
+  document.getElementById('sec-' + idx).classList.add('visible');
+  tabs.forEach(t => t.classList.remove('active'));
+  tabs[idx].classList.add('active');
+  currentSection = idx;
+}
+
+function nextSection(from) {
+  const next = from + 1;
+  if (next > 4) { showResults(); return; }
+  const tabs = document.querySelectorAll('.section-tab');
+  tabs[from].classList.add('done'); tabs[from].classList.remove('active');
+  tabs[next].classList.remove('locked');
+  switchSection(next);
+}
+
+function prevSection(from) {
+  switchSection(from - 1);
+}
+
+function updateProgress() {
+  const total = questions.reading.length + questions.english.length + questions.listening.length + questions.vocab.length;
+  const done = Object.keys(answered).length;
+  document.getElementById('progressBar').style.width = Math.round((done / total) * 100) + '%';
+}
+
+// ===================== TIMER =====================
+function startTimer() {
+  timerInterval = setInterval(() => {
+    totalSeconds--;
+    if (totalSeconds <= 0) { clearInterval(timerInterval); showResults(); return; }
+    const m = Math.floor(totalSeconds / 60).toString().padStart(2,'0');
+    const s = (totalSeconds % 60).toString().padStart(2,'0');
+    const el = document.getElementById('timerDisplay');
+    el.textContent = `${m}:${s}`;
+    if (totalSeconds <= 300) el.classList.add('urgent');
+  }, 1000);
+}
+startTimer();
+
+// ===================== RESULTS =====================
+function showResults() {
+  clearInterval(timerInterval);
+
+  // auto-check unchecked sections
+  [0,1,2,4].forEach(idx => {
+    const keyMap = {0:'reading', 1:'english', 2:'listening', 4:'vocab'};
+    if (sectionScores[keyMap[idx]] === null) checkSection(idx);
+  });
+  if (sectionScores.writing === null) {
+    const text = document.getElementById('writingAnswer').value.trim();
+    const words = text === '' ? 0 : text.split(/\s+/).length;
+    sectionScores.writing = words >= 150 ? 6 : words >= 80 ? 4 : words >= 30 ? 2 : 1;
+  }
+
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('visible'));
+  document.querySelectorAll('.section-tab').forEach(t => t.classList.remove('active','locked'));
+  const res = document.getElementById('results');
+  res.classList.add('visible');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  const r = sectionScores.reading || 0;
+  const e = sectionScores.english || 0;
+  const l = sectionScores.listening || 0;
+  const w = sectionScores.writing || 0;
+  const v = sectionScores.vocab || 0;
+
+  const maxScore = questions.reading.length + questions.english.length + questions.listening.length + 8 + questions.vocab.length;
+  const totalScore = r + e + l + w + v;
+  const pct = Math.round((totalScore / maxScore) * 100);
+
+  document.getElementById('finalPct').textContent = pct + '%';
+
+  let level, msg;
+  if (pct >= 85) { level = 'B2+ / C1'; msg = 'Excellent performance — you are operating above B2 level.'; }
+  else if (pct >= 70) { level = 'Solid B2'; msg = 'Strong B2 performance. You are well-prepared for B2 certification.'; }
+  else if (pct >= 55) { level = 'B2 (needs work)'; msg = 'You are at B2 level but should focus on your weaker areas.'; }
+  else if (pct >= 40) { level = 'B1–B2'; msg = 'You are approaching B2 but need further study in several areas.'; }
+  else { level = 'Below B2'; msg = 'More preparation is needed across all sections.'; }
+
+  document.getElementById('finalLevel').textContent = level;
+  document.getElementById('finalMsg').textContent = msg;
+  document.getElementById('finalBadge').textContent = level;
+
+  const grid = document.getElementById('resultsGrid');
+  grid.innerHTML = [
+    { label: 'Reading', score: r, max: questions.reading.length },
+    { label: 'Use of English', score: e, max: questions.english.length },
+    { label: 'Listening', score: l, max: questions.listening.length },
+    { label: 'Writing', score: w, max: 8 },
+    { label: 'Vocabulary', score: v, max: questions.vocab.length }
+  ].map(d => `<div class="result-card">
+    <div class="rc-label">${d.label}</div>
+    <div class="rc-score">${d.score}</div>
+    <div class="rc-max">out of ${d.max}</div>
+  </div>`).join('');
+
+  // Feedback
+  let weakAreas = [];
+  if (r / questions.reading.length < 0.6) weakAreas.push('reading comprehension');
+  if (e / questions.english.length < 0.6) weakAreas.push('grammar and use of English');
+  if (l / questions.listening.length < 0.6) weakAreas.push('listening and inference');
+  if (v / questions.vocab.length < 0.6) weakAreas.push('vocabulary range');
+
+  let fb = `You scored <strong>${totalScore} out of ${maxScore}</strong> (${pct}%). `;
+  if (weakAreas.length) fb += `Focus your revision on: <strong>${weakAreas.join(', ')}</strong>. `;
+  else fb += 'Your performance is strong across all sections. ';
+  fb += 'To improve further, read authentic B2/C1 texts (quality newspapers, articles), practise grammar transformations, and write regularly on varied topics with peer feedback.';
+  document.getElementById('feedbackText').innerHTML = fb;
+}
+
+function retakeTest() {
+  answered = {}; checked = {}; currentSection = 0;
+  sectionScores = { reading: null, english: null, listening: null, writing: 0, vocab: null };
+  totalSeconds = 60 * 60;
+  clearInterval(timerInterval); startTimer();
+  document.getElementById('results').classList.remove('visible');
+  document.getElementById('timerDisplay').classList.remove('urgent');
+  document.getElementById('timerDisplay').textContent = '60:00';
+  document.getElementById('progressBar').style.width = '0%';
+  document.getElementById('writingAnswer').value = '';
+  document.getElementById('wordCount').textContent = '0 / 150–200 words';
+  document.getElementById('wordCount').className = 'word-count low';
+  ['chk1','chk2','chk3','chk4','chk5'].forEach(id => document.getElementById(id).checked = false);
+  [0,1,2,3,4].forEach(i => document.getElementById('score-'+i).textContent = '');
+
+  renderMCQ(questions.reading, 'reading-questions');
+  renderMCQ(questions.english, 'english-questions');
+  renderMCQ(questions.listening, 'listening-questions');
+  renderMCQ(questions.vocab, 'vocab-questions');
+
+  const tabs = document.querySelectorAll('.section-tab');
+  tabs.forEach((t,i) => { t.classList.remove('active','done','locked'); if(i>0) t.classList.add('locked'); });
+  tabs[0].classList.add('active');
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('visible'));
+  document.getElementById('sec-0').classList.add('visible');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
